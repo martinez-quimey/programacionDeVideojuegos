@@ -122,3 +122,13 @@ func presionar_una_vez_madriguera() -> void:
 
 func presionar_una_vez_turbo_fuego() -> void:
 	turbo_fuego_una_vez = true
+	# ==========================================
+# ANIMACIÓN DE CAÍDA
+# ==========================================
+
+func animacionCaida() -> void:
+	player.iniciar_animacion_caida()
+
+
+func finalizarAnimacionCaida() -> void:
+	player.finalizar_animacion_caida()

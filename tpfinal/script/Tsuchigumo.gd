@@ -1,3 +1,4 @@
+
 extends AbstractEnemy
 
 enum Modo { TECHO, SUELO }
@@ -25,10 +26,6 @@ var posicion_anterior_patrulla: Vector2 = Vector2.ZERO
 var tiempo_sin_avanzar: float = 0.0
 var patrulla_bloqueada: bool = false
 
-# NUEVO:
-# Cuando la araña está apoyada, pero no detecta suelo delante,
-# deja de comprobar el suelo y patrulla comprobando solamente paredes.
-# Este modo se desactiva cuando la araña deja de estar apoyada.
 var ignorar_deteccion_suelo: bool = false
 
 @export var DISTANCIA_SALTO: float = 2400.0
@@ -62,7 +59,6 @@ const SONIDO_SALTO_ARAÑA: AudioStream = preload(
 @onready var hitbox_inversa: CollisionShape2D = $CollisionInversa
 @onready var orientacion_enemy: Node2D = $OrientacionEnemy
 @onready var area_ataque: Area2D = $OrientacionEnemy/CollisionAtaque
-
 @onready var reproductor_sonido: AudioStreamPlayer2D = $AudioStreamPlayer2D
 
 enum Estado {
@@ -90,6 +86,9 @@ var objetivo_salto_x: float = 0.0
 
 var puede_saltar: bool = true
 var numero_ataque: int = 0
+
+# Control de la animación de ataque.
+var animacion_ataque_reproducida: bool = false
 
 
 # =========================================================
@@ -177,6 +176,7 @@ func actualizar_objetivo() -> void:
 # =========================================================
 # INICIO
 # =========================================================
+
 func _ready() -> void:
 	super._ready()
 
@@ -185,11 +185,9 @@ func _ready() -> void:
 	modo_actual = modo_inicial
 	estado_actual = Estado.PATRULLANDO
 
-	# Asegurar que la dirección inicial sea válida.
 	if is_zero_approx(direccion):
 		direccion = 1.0
 
-	# Limpiar estados que podrían impedir el movimiento.
 	muerto = false
 	pausado_caminata = false
 	patrulla_bloqueada = false
@@ -200,6 +198,15 @@ func _ready() -> void:
 
 	actualizar_danio_contacto()
 	configurar_superficie_fisica()
+
+	# Conectar la señal una sola vez.
+	if is_instance_valid(animated_sprite):
+		if not animated_sprite.animation_finished.is_connected(
+			_on_animacion_terminada
+		):
+			animated_sprite.animation_finished.connect(
+				_on_animacion_terminada
+			)
 
 	if is_instance_valid(area_ataque):
 		if not area_ataque.body_entered.is_connected(
@@ -216,24 +223,19 @@ func _ready() -> void:
 				_on_area_ataque_body_exited
 			)
 
-
-
 	aplicar_orientacion_modo()
 	actualizar_direccion_sprite()
 
 	if modo_actual == Modo.SUELO:
-		# La araña empieza patrullando por su cuenta.
-		# Si está en el aire, la gravedad la hará aterrizar
-		# mientras conserva la velocidad horizontal.
 		velocity.x = direccion * SPEEDCAMINANDO
 		velocity.y = 0.0
 
 		reiniciar_detector_atasco()
 		animationPlay("caminar")
 	else:
-		# El modo techo conserva su comportamiento original.
 		velocity.x = 0.0
 		animationPlay("idle")
+
 
 # =========================================================
 # FÍSICA
@@ -304,9 +306,6 @@ func _physics_process(delta: float) -> void:
 	if muerto:
 		return
 
-	# El padre aplica el retroceso y llama a frenarCaminatas().
-	# Durante esa pausa, la araña conserva velocity.x y no permite
-	# que la patrulla o el ataque sobrescriban el movimiento.
 	if pausado_caminata:
 		if modo_actual == Modo.TECHO and estado_actual != Estado.CAIDA:
 			velocity.y -= GRAVEDAD_TECHO * delta
@@ -402,7 +401,6 @@ func _physics_process(delta: float) -> void:
 
 			actualizar_danio_contacto()
 
-			# Recuperar la patrulla después del ataque.
 			patrulla_bloqueada = false
 			ignorar_deteccion_suelo = false
 
@@ -417,6 +415,7 @@ func _physics_process(delta: float) -> void:
 			animationPlay("caminar")
 
 			iniciar_espera_entre_saltos()
+
 		return
 
 	if modo_actual == Modo.TECHO:
@@ -463,8 +462,6 @@ func _physics_process(delta: float) -> void:
 		floor_snap_length = DISTANCIA_SNAP_SUELO
 
 		if not is_on_floor():
-			# La araña dejó de estar apoyada.
-			# Se reactiva la detección de suelo.
 			ignorar_deteccion_suelo = false
 			velocity.y += GRAVITY * delta
 		else:
@@ -688,6 +685,7 @@ func hay_techo_en_direccion(direccion_consulta: float) -> bool:
 # =========================================================
 # DETECCIÓN DEL SUELO
 # =========================================================
+
 func hay_suelo_debajo() -> bool:
 	var espacio := get_world_2d().direct_space_state
 
@@ -735,6 +733,8 @@ func hay_suelo_debajo() -> bool:
 			return true
 
 	return false
+
+
 func hay_suelo_delante() -> bool:
 	return hay_suelo_en_direccion(direccion)
 
@@ -826,17 +826,15 @@ func patrullar_techo(_delta: float) -> void:
 	velocity.x = direccion * SPEEDCAMINANDO
 	animationPlay("caminar")
 
+
 func patrullar_suelo(_delta: float) -> void:
 	if pausado_caminata or patrulla_bloqueada:
 		animationPlay("idle")
 		return
 
-	# Si deja de estar apoyada, vuelve a comprobar el suelo.
 	if not is_on_floor():
 		ignorar_deteccion_suelo = false
 
-	# Solo activa el modo alternativo si falla la detección
-	# del suelo DEBAJO mientras Godot todavía la considera apoyada.
 	elif not ignorar_deteccion_suelo and not hay_suelo_debajo():
 		ignorar_deteccion_suelo = true
 
@@ -848,9 +846,6 @@ func patrullar_suelo(_delta: float) -> void:
 
 	var pared_delante: bool = hay_pared_delante()
 
-	# MODO ALTERNATIVO:
-	# Ignora tanto la detección de suelo debajo como la de delante.
-	# Solo las paredes determinan cuándo debe girar.
 	if ignorar_deteccion_suelo:
 		if pared_delante:
 			cambiar_direccion()
@@ -863,8 +858,6 @@ func patrullar_suelo(_delta: float) -> void:
 		animationPlay("caminar")
 		return
 
-	# MODO NORMAL:
-	# La falta de suelo delante significa que debe girar.
 	var suelo_delante: bool = hay_suelo_delante()
 
 	if not suelo_delante or pared_delante:
@@ -873,7 +866,6 @@ func patrullar_suelo(_delta: float) -> void:
 		var suelo_nueva_direccion: bool = hay_suelo_delante()
 		var pared_nueva_direccion: bool = hay_pared_delante()
 
-		# Si el otro sentido tampoco es transitable, se detiene.
 		if not suelo_nueva_direccion or pared_nueva_direccion:
 			velocity.x = 0.0
 			animationPlay("idle")
@@ -881,6 +873,7 @@ func patrullar_suelo(_delta: float) -> void:
 
 	velocity.x = direccion * SPEEDCAMINANDO
 	animationPlay("caminar")
+
 
 func hay_pared_delante() -> bool:
 	var distancia_comprobacion: float = maxf(DISTANCIA_BORDE, 4.0)
@@ -905,8 +898,6 @@ func frenarCaminatas() -> void:
 	if pausado_caminata or muerto:
 		return
 
-	# No modificar velocity.x aquí.
-	# El padre ya aplicó el retroceso antes de llamar a esta función.
 	pausado_caminata = true
 	animationPlay("idle")
 
@@ -989,6 +980,7 @@ func iniciar_caida() -> void:
 # =========================================================
 # TRANSICIÓN AL SUELO
 # =========================================================
+
 func cambiar_a_modo_suelo() -> void:
 	if muerto:
 		return
@@ -996,11 +988,9 @@ func cambiar_a_modo_suelo() -> void:
 	modo_actual = Modo.SUELO
 	estado_actual = Estado.PATRULLANDO
 
-	# Detener el movimiento de caída y establecer el modo suelo.
 	velocity.y = 0.0
 	distancia_caminada = 0.0
 
-	# Limpiar cualquier estado que pueda impedir la patrulla.
 	pausado_caminata = false
 	atacando = false
 	preparando_ataque = false
@@ -1008,7 +998,6 @@ func cambiar_a_modo_suelo() -> void:
 	patrulla_bloqueada = false
 	ignorar_deteccion_suelo = false
 
-	# Mantener la dirección actual, salvo que no sea válida.
 	if is_zero_approx(direccion):
 		direccion = 1.0
 
@@ -1017,11 +1006,11 @@ func cambiar_a_modo_suelo() -> void:
 	actualizar_direccion_sprite()
 	actualizar_danio_contacto()
 
-	# Iniciar la patrulla inmediatamente al aterrizar.
 	velocity.x = direccion * SPEEDCAMINANDO
 	reiniciar_detector_atasco()
 
 	animationPlay("caminar")
+
 
 # =========================================================
 # DETECCIÓN DEL JUGADOR PARA ATAQUE
@@ -1121,7 +1110,9 @@ func iniciar_salto() -> void:
 		direccion = signf(diferencia_x)
 
 	actualizar_direccion_sprite()
-	animationPlay("idle")
+
+	# NUEVO: expresión de enojo durante el sonido.
+	animationPlay("idleEnojo")
 
 	if is_instance_valid(reproductor_sonido):
 		reproductor_sonido.stop()
@@ -1173,6 +1164,9 @@ func ejecutar_salto(identificador_ataque: int) -> void:
 	preparando_ataque = false
 	estado_actual = Estado.SALTANDO
 	salto_iniciado = true
+
+	# Reiniciar el control de ataque para este salto.
+	animacion_ataque_reproducida = false
 
 	actualizar_danio_contacto()
 
@@ -1331,6 +1325,14 @@ func procesar_contacto_jugador(cuerpo: Node2D) -> void:
 	if not es_jugador_valido(cuerpo):
 		return
 
+	# NUEVO: activar ataque en el primer contacto del salto.
+	if (
+		estado_actual == Estado.SALTANDO
+		and not animacion_ataque_reproducida
+	):
+		animacion_ataque_reproducida = true
+		animationPlay("ataque")
+
 	if tiempo_hasta_empuje_contacto <= 0.0:
 		aplicar_empuje_contacto(cuerpo)
 
@@ -1468,9 +1470,15 @@ func animationPlay(nombre: String) -> void:
 	if muerto:
 		return
 
+	if not is_instance_valid(animated_sprite):
+		return
+
 	match nombre:
 		"idle":
 			animated_sprite.play("idle")
+
+		"idleEnojo":
+			animated_sprite.play("idleEnojo")
 
 		"caminar":
 			animated_sprite.play("caminar")
@@ -1481,10 +1489,31 @@ func animationPlay(nombre: String) -> void:
 		"saltar":
 			animated_sprite.play("saltar")
 
+		"ataque":
+			animated_sprite.play("ataque")
+
 		"muerte", "morir":
 			morir()
 
 
+# Se conecta una sola vez en _ready().
+func _on_animacion_terminada() -> void:
+	if muerto:
+		return
+
+	# Solo nos interesa el final de la animación de salto.
+	if animated_sprite.animation != "saltar":
+		return
+
+	if estado_actual != Estado.SALTANDO:
+		return
+
+	# Mantener el último frame mientras siga en el aire.
+	animated_sprite.pause()
+
+	animated_sprite.frame = (
+		animated_sprite.sprite_frames.get_frame_count("saltar") - 1
+	)
 
 
 # =========================================================

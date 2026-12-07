@@ -6,7 +6,7 @@ func create_dialogue() -> void:
 	if Settings.language == "es":
 		add_line(
 			"Eva",
-			"Un jabalí salvaje, son una molestia",
+			"Un jabalí salvaje, son una molestia.",
 			imagenDeEvaDecidida,
 			audio
 		)
@@ -14,7 +14,7 @@ func create_dialogue() -> void:
 	elif Settings.language == "en":
 		add_line(
 			"Eva",
-			"A wild boar, they're a nuisance",
+			"A wild boar, they're a nuisance.",
 			imagenDeEvaDecidida,
 			audio
 		)

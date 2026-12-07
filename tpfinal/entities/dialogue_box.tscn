@@ -55,8 +55,9 @@ anchors_preset = -1
 anchor_top = 0.628
 anchor_right = 0.767
 anchor_bottom = 0.81
+offset_left = 17.0
 offset_right = 40.0
-offset_bottom = 40.0
+offset_bottom = 21.799988
 mouse_filter = 2
 
 [node name="Panel" type="Panel" parent="MarginContainer" unique_id=1020383961]

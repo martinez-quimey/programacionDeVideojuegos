@@ -30,6 +30,8 @@ Save="*uid://cajddrw30wg8p"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="ignore"
 
 [dotnet]
 

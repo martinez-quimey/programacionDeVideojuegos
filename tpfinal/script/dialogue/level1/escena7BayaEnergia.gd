@@ -5,6 +5,10 @@ extends DialogueAbstract
 var audio1: AudioStream = preload("res://sonidos/diálogos_de_eva/nv1/dialogo11BayaEspiritual.ogg")
 var audio2: AudioStream = preload("res://sonidos/diálogos_de_eva/nv1/dialogo12segunlasleyendas.ogg")
 func create_dialogue() -> void:
+	if  baya_1_obtenida():
+		queue_free.call_deferred()
+		return
+
 	if Settings.language == "es":
 		add_line(
 			"Eva",
@@ -33,3 +37,8 @@ func create_dialogue() -> void:
 			imagenDeEvaFeliz,
 			audio2
 		)
+func baya_1_obtenida() -> bool:
+	return (
+		Settings.objetosVidaObtenidos.has("1_1")
+		or Settings.objetosEnergiaObtenidos.has("1_1")
+	)

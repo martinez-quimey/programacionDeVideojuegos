@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://ckxesldh0ss46" path="res://script/player/ataques_player.gd" id="2_uqenk"]
 [ext_resource type="AudioStream" uid="uid://bdu5caft8pp7" path="res://sonidos/eva/disparoFuego_1.ogg" id="3_2oybu"]
 [ext_resource type="PackedScene" uid="uid://d1vqhl5w3s8st" path="res://entities/proyectiles/proyectile_fuego.tscn" id="4_nglq2"]
-[ext_resource type="Texture2D" uid="uid://doowdb3jt616" path="res://sprites/eva/correr/correrSprites.png" id="7_hm1li"]
+[ext_resource type="Texture2D" uid="uid://bmbpv8o2b3yq7" path="res://sprites/eva/correr/correrSprites.png" id="7_hm1li"]
 [ext_resource type="Texture2D" uid="uid://bll6e1mifngae" path="res://sprites/eva/paredpng.png" id="12_5p1bl"]
 [ext_resource type="Texture2D" uid="uid://bng1g4uxk2b1m" path="res://sprites/eva/turbo/eva two tales kitsuneTurbo.png" id="13_uq2ph"]
 [ext_resource type="Texture2D" uid="uid://dysrk804eu5xd" path="res://sprites/eva/turbo/eva two tales kitsuneTurbo2.png" id="14_3c5qw"]
@@ -19,6 +19,25 @@ size = Vector2(134, 172)
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5p1bl"]
 radius = 73.0695
 height = 205.84895
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_hm1li"]
+load_path = "res://.godot/imported/caida.png-2195bda101b1b67924bd0465e5e8adfa.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_utwpb"]
+atlas = SubResource("CompressedTexture2D_hm1li")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jkysx"]
+atlas = SubResource("CompressedTexture2D_hm1li")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70nbh"]
+atlas = SubResource("CompressedTexture2D_hm1li")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pkmtf"]
+atlas = SubResource("CompressedTexture2D_hm1li")
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_uq2ph"]
 atlas = ExtResource("7_hm1li")
@@ -133,6 +152,23 @@ region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_lderi"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_utwpb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jkysx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_70nbh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pkmtf")
+}],
+"loop": 1,
+"name": &"caida",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_uq2ph")
@@ -333,7 +369,7 @@ position = Vector2(27, 39)
 texture_filter = 3
 scale = Vector2(4, 4)
 sprite_frames = SubResource("SpriteFrames_lderi")
-animation = &"correr"
+animation = &"caida"
 
 [node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="." unique_id=2109890388]
 texture_filter = 3
@@ -364,7 +400,7 @@ position = Vector2(47, -49.5)
 shape = SubResource("RectangleShape2D_2fb44")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=503791996]
-zoom = Vector2(0.8, 0.8)
+zoom = Vector2(0.6, 0.6)
 
 [node name="Particulas" type="GPUParticles2D" parent="." unique_id=1816044435]
 texture_filter = 1

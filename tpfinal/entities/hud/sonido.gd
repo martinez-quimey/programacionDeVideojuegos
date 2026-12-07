@@ -86,6 +86,7 @@ func _on_voces_slider_changed(valor: float) -> void:
 	_guardar_volumenes()
 
 
+
 func _cambiar_volumen_bus(nombre_bus: String, valor: float) -> void:
 
 	var indice_bus := AudioServer.get_bus_index(nombre_bus)
@@ -94,15 +95,18 @@ func _cambiar_volumen_bus(nombre_bus: String, valor: float) -> void:
 		push_warning("No se encontró el bus de audio: " + nombre_bus)
 		return
 
-	if valor <= 0.0:
+	var volumen_real := valor / 100.0
 
+	# Las voces tienen un límite real del 90%.
+	if nombre_bus == "Voces":
+		volumen_real *= 0.9
+
+	if volumen_real <= 0.0:
 		AudioServer.set_bus_volume_db(indice_bus, -80.0)
-
 	else:
-
 		AudioServer.set_bus_volume_db(
 			indice_bus,
-			linear_to_db(valor / 100.0)
+			linear_to_db(volumen_real)
 		)
 
 

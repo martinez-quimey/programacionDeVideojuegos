@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://co2ldhox0yqom"]
+
+[ext_resource type="Script" uid="uid://cdvwegpbpyb25" path="res://script/precalentador_particulas.gd" id="1_vcf0w"]
+
+[node name="PrecalentadorParticulas" type="Node2D" unique_id=940738892]
+script = ExtResource("1_vcf0w")

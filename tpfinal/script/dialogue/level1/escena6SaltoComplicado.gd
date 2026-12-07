@@ -6,7 +6,7 @@ func create_dialogue() -> void:
 	if Settings.language == "es":
 		add_line(
 			"Eva",
-			"Jmmmm parece complicado, aunque con un salto alto y luego un turbo podría lograrlo",
+			"Jmmmm parece complicado, aunque con un salto alto y luego un turbo podría lograrlo.",
 			imagenDeEvaDecidida,
 			audio
 		)

@@ -27,6 +27,8 @@ func _on_escena_no_puedo_pasar_por_aqui_body_entered(body: Node2D) -> void:
 
 	if not body.is_in_group("jugador"):
 		return
+	if Settings.checkpoint >= 2:
+		return
 
 	if body.estado_actual == null:
 		return

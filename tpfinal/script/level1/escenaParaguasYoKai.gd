@@ -13,7 +13,7 @@ func create_dialogue() -> void:
 		)
 		add_line(
 			"Eva",
-			"Habra que tener cuidado",
+			"Habra que tener cuidado.",
 			imagenDeEvaDecidida,
 			audio2
 		)

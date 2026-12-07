@@ -2,13 +2,25 @@
 
 [ext_resource type="PackedScene" uid="uid://d1rwpr237uskv" path="res://entities/abstract/abstractEnemy.tscn" id="1_8wmoa"]
 [ext_resource type="Script" uid="uid://yhgbp1gh2bfm" path="res://script/Tsuchigumo.gd" id="2_020b2"]
-[ext_resource type="Texture2D" uid="uid://bdesw0d1tv463" path="res://sprites/enemigos/araña.png" id="3_ayacp"]
+[ext_resource type="Texture2D" uid="uid://bfuaapl5fe4a2" path="res://sprites/enemigos/araña.png" id="3_ayacp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ayacp"]
 size = Vector2(39.29412, 24.235294)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3oyy8"]
 size = Vector2(39.411766, 22.823528)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dkh58"]
+atlas = ExtResource("3_ayacp")
+region = Rect2(378, 0, 63, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qoehh"]
+atlas = ExtResource("3_ayacp")
+region = Rect2(441, 0, 63, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jie7t"]
+atlas = ExtResource("3_ayacp")
+region = Rect2(504, 0, 63, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fgaqd"]
 atlas = ExtResource("3_ayacp")
@@ -22,12 +34,42 @@ region = Rect2(64, 0, 64, 64)
 atlas = ExtResource("3_ayacp")
 region = Rect2(0, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_020b2"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_44jgb"]
 atlas = ExtResource("3_ayacp")
 region = Rect2(128, 0, 64, 64)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_ayacp"]
+atlas = ExtResource("3_ayacp")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_020b2"]
+atlas = ExtResource("3_ayacp")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5rgbr"]
+atlas = ExtResource("3_ayacp")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h5j4d"]
+atlas = ExtResource("3_ayacp")
+region = Rect2(320, 0, 64, 64)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_kwkry"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dkh58")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qoehh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jie7t")
+}],
+"loop": 1,
+"name": &"ataque",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_fgaqd")
@@ -49,7 +91,24 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_44jgb")
+}],
+"loop": 1,
+"name": &"idleEnojo",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ayacp")
+}, {
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_020b2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5rgbr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h5j4d")
 }],
 "loop": 1,
 "name": &"saltar",
@@ -106,7 +165,7 @@ shape = SubResource("RectangleShape2D_3oyy8")
 texture_filter = 1
 position = Vector2(14.235294, -1.0588236)
 sprite_frames = SubResource("SpriteFrames_kwkry")
-animation = &"caminar"
+animation = &"saltar"
 
 [node name="CollisionAtaque" type="Area2D" parent="OrientacionEnemy" parent_id_path=PackedInt32Array(187453929) index="1" unique_id=1104407440]
 collision_layer = 0

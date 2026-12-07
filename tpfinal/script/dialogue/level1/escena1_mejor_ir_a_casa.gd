@@ -12,7 +12,7 @@ func create_dialogue() -> void:
 		print("entro al if en español")
 		add_line(
 			"Eva",
-			"Explorar es divertido, pero ya quiero ir a casa",
+			"Explorar es divertido, pero ya quiero ir a casa.",
 			imagenDEEvaIdle,
 			audioExplorar
 		)
@@ -21,7 +21,7 @@ func create_dialogue() -> void:
 		print("entro al if en ingles")
 		add_line(
 			"Eva",
-			"Exploring is fun, but I already want to go home",
+			"Exploring is fun, but I already want to go home.",
 			imagenDEEvaIdle,
 			audioExplorar
 		)

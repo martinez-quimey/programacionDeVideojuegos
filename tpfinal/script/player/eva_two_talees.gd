@@ -6,6 +6,7 @@ extends CharacterBody2D
 
 @export var esInmuneALaLava: bool = false
 
+
 # ==========================================
 # ROTACIÓN ALEATORIA DEL TORNADO
 # ==========================================
@@ -72,7 +73,13 @@ var ultima_animacion: String = "quieta"
 var movimiento_forzado_activo: bool = false
 var tiempo_print_movimiento_forzado: float = 0.0
 
+# ==========================================
+# ESTADO DE ANIMACIÓN DE CAÍDA
+# ==========================================
 
+var en_estado_caida: bool = false
+var finalizando_caida: bool = false
+var id_animacion_caida: int = 0
 # ==========================================
 # ENERGÍA DE FUEGO
 # ==========================================
@@ -336,11 +343,14 @@ func guardar_animacion_actual() -> void:
 
 
 func reproducir_animacion(nombre: String) -> void:
+
+	if en_estado_caida and nombre != "caida":
+		return
+
 	if animated_sprite.animation != nombre:
 		animated_sprite.animation = nombre
 		animated_sprite.play()
 		ultima_animacion = nombre
-
 func animacion_tornado() -> void:
 
 	animated_sprite.visible = true
@@ -358,6 +368,9 @@ func animacion_tornado() -> void:
 	iniciar_rotacion_tornado()
 
 func actualizar_animacion(direccion_animacion: float) -> void:
+
+	if en_estado_caida:
+		return
 	if direccion_animacion != 0 and not estado_actual.agarrado_pared:
 		mirando_izquierda = direccion_animacion < 0
 		actualizar_colision_direccion()
@@ -558,6 +571,9 @@ func restablecer_animacion_vertical() -> void:
 # ==========================================
 
 func restaurar_animacion() -> void:
+	
+	if en_estado_caida:
+		return
 	animated_sprite.visible = true
 	animated_sprite_pared.visible = false
 
@@ -616,7 +632,7 @@ func aumentar_energia(aumento: int):
 		energia_fuego = energia_maxima
 	else:
 		energia_fuego = energiaAumentada
-
+	
 	actualizar_barra_energia()
 
 
@@ -631,6 +647,10 @@ func aumentarVidaMax(cantidad: int) -> void:
 	barraVida.max_value = vida_maxima
 	barraVida.value = vida
 
+
+	vida = vida_maxima
+
+	actualizar_barra_vida()
 
 func actualizar_barra_vida() -> void:
 	barraVida.max_value = vida_maxima
@@ -666,13 +686,11 @@ func gastar_energia_fuego(cantidad: int) -> bool:
 func aumentarEnergiaMax(cantidad: int) -> void:
 	if cantidad <= 0:
 		return
-
 	energia_maxima += cantidad
-	energia_fuego += cantidad
+	energia_fuego = energia_maxima
 	Settings.energiaActual = energia_maxima
-
-	barra.max_value = energia_maxima
-	barra.value = energia_fuego
+	actualizar_barra_energia()
+	tiempo_recarga_fuego.stop()
 
 
 func actualizar_barra_energia() -> void:
@@ -958,3 +976,87 @@ func detener_rotacion_tornado() -> void:
 		rotacion_inicial_tornado,
 		0.12
 	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func iniciar_animacion_caida() -> void:
+
+	if en_estado_caida:
+		return
+
+	en_estado_caida = true
+	finalizando_caida = false
+
+	id_animacion_caida += 1
+	var id_actual = id_animacion_caida
+
+	animated_sprite.visible = true
+	animated_sprite_pared.visible = false
+
+	animated_sprite.animation = "caida"
+	animated_sprite.frame = 0
+	animated_sprite.speed_scale = 1.0
+	animated_sprite.play()
+
+	# Esperar a que termine la animación.
+	await animated_sprite.animation_finished
+
+	# Evitar que una animación anterior interfiera.
+	if id_actual != id_animacion_caida:
+		return
+
+	if not en_estado_caida:
+		return
+
+	# Congelar en el último fotograma.
+	animated_sprite.pause()
+
+	animated_sprite.frame = (
+		animated_sprite.sprite_frames.get_frame_count("caida") - 1
+	)
+	
+	
+func finalizar_animacion_caida() -> void:
+
+	if not en_estado_caida:
+		return
+
+	if finalizando_caida:
+		return
+
+	finalizando_caida = true
+
+	# Invalidar cualquier espera de la animación inicial.
+	id_animacion_caida += 1
+	var id_actual = id_animacion_caida
+
+	# Obtener el último fotograma.
+	var ultimo_fotograma = (
+		animated_sprite.sprite_frames.get_frame_count("caida") - 1
+	)
+
+	animated_sprite.visible = true
+	animated_sprite_pared.visible = false
+
+	animated_sprite.animation = "caida"
+	animated_sprite.frame = ultimo_fotograma
+
+	# Reproducir desde el final hacia el principio.
+	animated_sprite.play("caida", -1.0, true)
+
+	await animated_sprite.animation_finished
+
+	if id_actual != id_animacion_caida:
+		return
+
+	# Recuperar la velocidad normal.
+	animated_sprite.speed_scale = 1.0
+
+	# Desactivar el bloqueo de caída.
+	en_estado_caida = false
+	finalizando_caida = false
+
+	# Volver a evaluar qué animación corresponde.
+	animated_sprite.pause()
+	animated_sprite.frame = 0
+
+	actualizar_animacion(0.0)
