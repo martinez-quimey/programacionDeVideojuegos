@@ -771,7 +771,7 @@ func update_language() -> void:
 	var es: bool = Settings.language == "es"
 
 	# Menú principal.
-	$MainMenu/MarginContainer/CenterContainer/VBoxContainer/Title.text = "Eva\nTwo Tales\nKitsune"
+	$MainMenu/MarginContainer/CenterContainer/VBoxContainer/Title.text = "Eva\nTwo Tails\nKitsune"
 	$MainMenu/MarginContainer/CenterContainer/VBoxContainer/StartButton.text = "Nueva partida" if es else "New Game"
 	$MainMenu/MarginContainer/CenterContainer/VBoxContainer/ContinueButton.text = "Continuar" if es else "Continue"
 	$MainMenu/MarginContainer/CenterContainer/VBoxContainer/SelectorNiveles.text = "Selector de niveles" if es else "Level Select"

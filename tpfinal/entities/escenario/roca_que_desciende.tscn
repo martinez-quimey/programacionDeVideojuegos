@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://mw0jnpxo6v2b"]
+
+[ext_resource type="Script" uid="uid://h66k3c376sx7" path="res://roca_que_desciende.gd" id="1_uo1a3"]
+[ext_resource type="Texture2D" uid="uid://cona6wi86dha" path="res://sprites/escenario/recursos/la cueva espiritual/roca.png" id="2_yvp84"]
+
+[node name="rocaQueDesciende" type="CharacterBody2D" unique_id=1969231126]
+texture_filter = 1
+script = ExtResource("1_uo1a3")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1783314483]
+scale = Vector2(2, 2)
+texture = ExtResource("2_yvp84")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2019647008]
+
+[node name="Area2D" type="Area2D" parent="." unique_id=2019102380]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=526527695]
