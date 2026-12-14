@@ -133,6 +133,7 @@ border_color = Color(0.2901961, 0.2901961, 0.2901961, 1)
 [node name="HUD" type="CanvasLayer" unique_id=798110992]
 process_mode = 3
 script = ExtResource("1_64ctp")
+ruta_escena_criaturas = "uid://jv633s2l02ra"
 
 [node name="MainMenu" type="Control" parent="." unique_id=1436447059]
 layout_mode = 3
@@ -215,6 +216,21 @@ theme_override_styles/disabled_mirrored = SubResource("StyleBoxFlat_npr4g")
 theme_override_styles/focus = SubResource("StyleBoxFlat_jqn4v")
 
 [node name="Opciones" type="Button" parent="MainMenu/MarginContainer/CenterContainer/VBoxContainer" unique_id=997449116]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_npr4g")
+theme_override_styles/normal = SubResource("StyleBoxFlat_nhrkl")
+theme_override_styles/normal_mirrored = SubResource("StyleBoxFlat_nhrkl")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cdv6k")
+theme_override_styles/pressed_mirrored = SubResource("StyleBoxFlat_cdv6k")
+theme_override_styles/hover = SubResource("StyleBoxFlat_mcea6")
+theme_override_styles/hover_mirrored = SubResource("StyleBoxFlat_mcea6")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_mcea6")
+theme_override_styles/hover_pressed_mirrored = SubResource("StyleBoxFlat_mcea6")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_npr4g")
+theme_override_styles/disabled_mirrored = SubResource("StyleBoxFlat_npr4g")
+theme_override_styles/focus = SubResource("StyleBoxFlat_jqn4v")
+
+[node name="Criaturas" type="Button" parent="MainMenu/MarginContainer/CenterContainer/VBoxContainer" unique_id=1197642823]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_npr4g")
 theme_override_styles/normal = SubResource("StyleBoxFlat_nhrkl")
@@ -723,6 +739,7 @@ text = "Exit"
 [connection signal="pressed" from="MainMenu/MarginContainer/CenterContainer/VBoxContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="MainMenu/MarginContainer/CenterContainer/VBoxContainer/SelectorNiveles" to="." method="_on_selector_niveles_pressed"]
 [connection signal="pressed" from="MainMenu/MarginContainer/CenterContainer/VBoxContainer/Opciones" to="." method="_on_selector_niveles_pressed"]
+[connection signal="pressed" from="MainMenu/MarginContainer/CenterContainer/VBoxContainer/Criaturas" to="." method="_on_criaturas_pressed"]
 [connection signal="pressed" from="MainMenu/MarginContainer/CenterContainer/VBoxContainer/Creditos" to="." method="_on_creditos_pressed"]
 [connection signal="pressed" from="MainMenu/MarginContainer/CenterContainer/VBoxContainer/QuitGameButton" to="." method="_on_quit_game_button_pressed"]
 [connection signal="pressed" from="Opciones/MarginContainer/CenterContainer/VBoxContainer/LanguageButton" to="." method="_on_language_button_pressed"]

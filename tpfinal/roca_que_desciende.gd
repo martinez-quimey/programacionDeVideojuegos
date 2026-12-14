@@ -1,32 +1,24 @@
-
 extends CharacterBody2D
 
-@export var velocidad_bajada: float = 40.0
+@export var volver_a_posicion_original: bool = true
+@export var velocidad_bajada: float = 100.0
+@export var velocidad_subida: float = 100.0
 
 var jugador_encima: bool = false
+var posicion_original: Vector2
 
 
 func _ready():
-	$Area2D.body_entered.connect(_al_entrar)
-	$Area2D.body_exited.connect(_al_salir)
-
-
-func _al_entrar(body):
-	if body.is_in_group("jugador"):
-		jugador_encima = true
-
-
-func _al_salir(body):
-	if body.is_in_group("jugador"):
-		jugador_encima = false
+	posicion_original = global_position
 
 
 func _physics_process(delta):
 	if jugador_encima:
-		velocity.y = velocidad_bajada
-	else:
-		velocity.y = 0.0
+		global_position.y += velocidad_bajada * delta
 
-	velocity.x = 0.0
-
-	move_and_slide()
+	elif volver_a_posicion_original:
+		global_position.y = move_toward(
+			global_position.y,
+			posicion_original.y,
+			velocidad_subida * delta
+		)

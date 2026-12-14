@@ -1,8 +1,5 @@
-
-# dialogue
 class_name DialogueAbstract
 extends Node
-
 
 @export var esAutomatico: bool = false
 

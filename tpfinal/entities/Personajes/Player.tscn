@@ -21,7 +21,6 @@ radius = 73.0695
 height = 205.84895
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_hm1li"]
-load_path = "res://.godot/imported/caida.png-2195bda101b1b67924bd0465e5e8adfa.ctex"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_utwpb"]
 atlas = SubResource("CompressedTexture2D_hm1li")

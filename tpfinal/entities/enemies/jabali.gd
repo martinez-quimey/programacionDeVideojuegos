@@ -661,6 +661,7 @@ func morir() -> void:
 		temporizador_sonido_idle.stop()
 
 	reproducir_chillido()
+	Enciclopedia.progresar(0, "animales")
 
 	# La nube se separa del jabalí antes de que este sea eliminado.
 	soltar_explosion_nube()

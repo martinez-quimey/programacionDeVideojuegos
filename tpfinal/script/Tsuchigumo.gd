@@ -1523,7 +1523,7 @@ func _on_animacion_terminada() -> void:
 func morir() -> void:
 	if muerto:
 		return
-
+	Enciclopedia.progresar(1, "yokai_animales")
 	muerto = true
 	DANIO_CONTACTO = 0
 

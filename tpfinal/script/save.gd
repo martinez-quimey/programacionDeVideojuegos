@@ -1,19 +1,11 @@
 
 extends Node
 
-# =========================================================
-# CONFIGURACIÓN DE GUARDADO
-# =========================================================
-
 const NOMBRE_CARPETA_GUARDADO := "evaTwoTalesKitsuneSave"
 const NOMBRE_ARCHIVO_PARTIDA := "partida.save"
 const NOMBRE_ARCHIVO_PREFERENCIAS := "preferencias_eva.cfg"
 
-# En modo persistente se utiliza user://.
-# En modo memoria los datos solo viven mientras el juego está abierto.
-#
-# En Godot Web se fuerza el modo persistente porque user://
-# utiliza el almacenamiento del navegador.
+const CriaturasDB = preload("res://script/CriaturasDB.gd")
 
 var modo_guardado_en_disco: bool = true
 var modo_configurado_por_hud: bool = false
@@ -29,10 +21,9 @@ var idioma_configurado: bool = false
 var disco_configurado: bool = true
 var controles_configurados: bool = false
 
-# En modo memoria, estos diccionarios son la fuente de datos.
-# Se mantienen mientras el autoload Save siga vivo.
-
 var datos_partida_memoria: Dictionary = {}
+
+var progreso_criaturas: Dictionary = {}
 
 var preferencias_memoria: Dictionary = {
 	"estado": {
@@ -61,12 +52,10 @@ var volumenes_memoria: Dictionary = {
 func _ready() -> void:
 	_configurar_rutas()
 	_cargar_configuracion_preferencias()
+	progreso_criaturas = _crear_progreso_vacio()
 
 
 func configurar_modo_guardado(usar_guardado_en_disco: bool) -> void:
-	# Godot Web también puede guardar archivos en user://.
-	# Por eso se fuerza el almacenamiento persistente en web.
-
 	if OS.has_feature("web"):
 		modo_guardado_en_disco = true
 	else:
@@ -93,6 +82,37 @@ func configurar_modo_guardado(usar_guardado_en_disco: bool) -> void:
 		Settings.cambiar_opcion_interaccion(
 			int(Settings.opcion_interaccion)
 		)
+
+
+# =========================================================
+# PROGRESO DE LA ENCICLOPEDIA
+# =========================================================
+
+func _crear_progreso_vacio() -> Dictionary:
+	var nuevo_progreso: Dictionary = {}
+
+	for categoria in CriaturasDB.CRIATURAS.keys():
+		nuevo_progreso[categoria] = {}
+
+	return nuevo_progreso
+
+
+func _normalizar_progreso_criaturas(datos: Dictionary) -> Dictionary:
+	var resultado: Dictionary = {}
+
+	for categoria in CriaturasDB.CRIATURAS.keys():
+		var progreso_categoria = datos.get(categoria, {})
+
+		if progreso_categoria is Dictionary:
+			resultado[categoria] = progreso_categoria.duplicate(true)
+		else:
+			resultado[categoria] = {}
+
+	return resultado
+
+
+func reiniciar_progreso_criaturas() -> void:
+	progreso_criaturas = _crear_progreso_vacio()
 
 
 # =========================================================
@@ -132,10 +152,6 @@ func _asegurar_rutas_inicializadas() -> void:
 # =========================================================
 
 func _cargar_configuracion_preferencias() -> void:
-
-	# -----------------------------------------------------
-	# MODO MEMORIA
-	# -----------------------------------------------------
 
 	if not modo_guardado_en_disco:
 		var estado_memoria: Dictionary = preferencias_memoria.get(
@@ -183,10 +199,6 @@ func _cargar_configuracion_preferencias() -> void:
 
 		return
 
-	# -----------------------------------------------------
-	# MODO PERSISTENTE
-	# -----------------------------------------------------
-
 	_asegurar_rutas_inicializadas()
 
 	var config := ConfigFile.new()
@@ -206,7 +218,6 @@ func _cargar_configuracion_preferencias() -> void:
 		)
 	)
 
-	# Ya no existe selección de disco.
 	disco_configurado = true
 
 	controles_configurados = bool(
@@ -265,10 +276,6 @@ func _cargar_configuracion_preferencias() -> void:
 
 func guardar_configuracion_preferencias() -> bool:
 
-	# -----------------------------------------------------
-	# MODO MEMORIA
-	# -----------------------------------------------------
-
 	if not modo_guardado_en_disco:
 		disco_configurado = true
 
@@ -287,18 +294,12 @@ func guardar_configuracion_preferencias() -> bool:
 
 		return true
 
-	# -----------------------------------------------------
-	# MODO PERSISTENTE
-	# -----------------------------------------------------
-
 	_asegurar_rutas_inicializadas()
 
 	if not asegurar_carpeta():
 		return false
 
 	var config := ConfigFile.new()
-
-	# Cargar la configuración anterior si existe.
 	config.load(RUTA_PREFERENCIAS)
 
 	config.set_value(
@@ -461,6 +462,10 @@ func _obtener_datos_partida() -> Dictionary:
 				Settings.nivelActual = ruta_nivel
 				print("NIVEL ACTUAL GUARDADO: ", Settings.nivelActual)
 
+	progreso_criaturas = _normalizar_progreso_criaturas(
+		progreso_criaturas
+	)
+
 	return {
 		"vida": Settings.vidaActual,
 		"energia": Settings.energiaActual,
@@ -468,7 +473,8 @@ func _obtener_datos_partida() -> Dictionary:
 		"nivelesCompletados": Settings.obtener_ids_niveles_completados(),
 		"objetosVidaObtenidos": Settings.objetosVidaObtenidos,
 		"objetosEnergiaObtenidos": Settings.objetosEnergiaObtenidos,
-		"partidaFinalizada": partidaFinalizada
+		"partidaFinalizada": partidaFinalizada,
+		"progresoCriaturas": progreso_criaturas.duplicate(true)
 	}
 
 
@@ -478,10 +484,6 @@ func _obtener_datos_partida() -> Dictionary:
 
 func guardar_partida() -> void:
 
-	# -----------------------------------------------------
-	# MODO MEMORIA
-	# -----------------------------------------------------
-
 	if not modo_guardado_en_disco:
 		datos_partida_memoria = _obtener_datos_partida().duplicate(true)
 
@@ -489,10 +491,6 @@ func guardar_partida() -> void:
 		print("Nivel: ", Settings.nivelActual)
 		print("Finalizada: ", partidaFinalizada)
 		return
-
-	# -----------------------------------------------------
-	# MODO PERSISTENTE
-	# -----------------------------------------------------
 
 	if not asegurar_carpeta():
 		return
@@ -550,20 +548,12 @@ func _escribir_datos_partida() -> bool:
 func cargar_partida() -> bool:
 	var datos
 
-	# -----------------------------------------------------
-	# MODO MEMORIA
-	# -----------------------------------------------------
-
 	if not modo_guardado_en_disco:
 		if datos_partida_memoria.is_empty():
 			print("No hay partida guardada en memoria.")
 			return false
 
 		datos = datos_partida_memoria.duplicate(true)
-
-	# -----------------------------------------------------
-	# MODO PERSISTENTE
-	# -----------------------------------------------------
 
 	else:
 		_asegurar_rutas_inicializadas()
@@ -584,10 +574,6 @@ func cargar_partida() -> bool:
 
 		datos = archivo.get_var()
 		archivo.close()
-
-	# -----------------------------------------------------
-	# RESTAURAR DATOS
-	# -----------------------------------------------------
 
 	if datos == null or not datos is Dictionary:
 		push_warning("El archivo de partida no contiene datos válidos.")
@@ -626,9 +612,14 @@ func cargar_partida() -> bool:
 		[]
 	)
 
+	progreso_criaturas = _normalizar_progreso_criaturas(
+		datos.get("progresoCriaturas", {})
+	)
+
 	print("PARTIDA CARGADA")
 	print("Nivel: ", Settings.nivelActual)
 	print("Finalizada: ", partidaFinalizada)
+	print("Progreso de criaturas: ", progreso_criaturas)
 
 	if modo_guardado_en_disco:
 		print("Origen: ", RUTA_GUARDADO)
@@ -662,6 +653,8 @@ func iniciar_nueva_partida() -> void:
 
 	Settings.objetosVidaObtenidos.clear()
 	Settings.objetosEnergiaObtenidos.clear()
+
+	reiniciar_progreso_criaturas()
 
 	guardar_partida()
 
@@ -726,6 +719,7 @@ func borrar_partida() -> void:
 	if not modo_guardado_en_disco:
 		datos_partida_memoria.clear()
 		partidaFinalizada = false
+		reiniciar_progreso_criaturas()
 
 		print("PARTIDA BORRADA DE MEMORIA")
 		return
@@ -744,12 +738,14 @@ func borrar_partida() -> void:
 		if resultado == OK:
 			print("PARTIDA BORRADA: ", RUTA_GUARDADO)
 			partidaFinalizada = false
+			reiniciar_progreso_criaturas()
 		else:
 			advertencia_disco = "No se pudo borrar la partida."
 			push_warning(advertencia_disco)
 
 	else:
 		print("No existe una partida para borrar.")
+		reiniciar_progreso_criaturas()
 
 
 # =========================================================

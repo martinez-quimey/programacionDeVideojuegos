@@ -2,11 +2,11 @@
 
 [ext_resource type="PackedScene" uid="uid://d1rwpr237uskv" path="res://entities/abstract/abstractEnemy.tscn" id="1_kwkry"]
 [ext_resource type="Script" uid="uid://c8kt1jk7v7wdg" path="res://entities/enemies/jabali.gd" id="2_kwkry"]
-[ext_resource type="Texture2D" uid="uid://fv6vr2xgudsu" path="res://sprites/npc/Boar/Boar_Attack.png" id="3_vrg3o"]
-[ext_resource type="Texture2D" uid="uid://ghr4sy5aufii" path="res://sprites/npc/Boar/Boar_Walk.png" id="4_sdmge"]
-[ext_resource type="Texture2D" uid="uid://d1n5amngeji8v" path="res://sprites/npc/Boar/Boar_Run.png" id="5_ki705"]
-[ext_resource type="Texture2D" uid="uid://bnc8ulhop5qxa" path="res://sprites/npc/Boar/Boar_Idle.png" id="6_n5ncv"]
-[ext_resource type="Texture2D" uid="uid://d1pmv10ufcqcd" path="res://sprites/npc/Boar/Boar_Death.png" id="7_teu7v"]
+[ext_resource type="Texture2D" uid="uid://fv6vr2xgudsu" path="res://sprites/npc/Jabali/Boar_Attack.png" id="3_vrg3o"]
+[ext_resource type="Texture2D" uid="uid://ghr4sy5aufii" path="res://sprites/npc/Jabali/Boar_Walk.png" id="4_sdmge"]
+[ext_resource type="Texture2D" uid="uid://d1n5amngeji8v" path="res://sprites/npc/Jabali/Boar_Run.png" id="5_ki705"]
+[ext_resource type="Texture2D" uid="uid://bnc8ulhop5qxa" path="res://sprites/npc/Jabali/Boar_Idle.png" id="6_n5ncv"]
+[ext_resource type="Texture2D" uid="uid://d1pmv10ufcqcd" path="res://sprites/npc/Jabali/Boar_Death.png" id="7_teu7v"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3oyy8"]
 size = Vector2(23, 17.444445)
@@ -223,6 +223,9 @@ size = Vector2(61.222225, 22.5)
 [node name="Jabali" unique_id=2131858162 instance=ExtResource("1_kwkry")]
 scale = Vector2(8.3, 8.3)
 script = ExtResource("2_kwkry")
+vida = 5
+FUERZA_EMPUJE_CONTACTO = 200.0
+FUERZA_EMPUJE_CONTACTO_DESDE_ARRIBA = 200.0
 SPEEDCAMINANDO = 100.0
 SPEEDCORRIENDO = 590.0
 CAMINATA = 400.0
@@ -230,9 +233,6 @@ rutaIdle = "res://sonidos/enemigos/jabali/jabaliidle.ogg"
 rutaChillido = "res://sonidos/enemigos/jabali/jabalichillido.ogg"
 DISTANCIA_BORDE = 20.0
 DISTANCIA_PIES = 100.0
-vida = 5
-FUERZA_EMPUJE_CONTACTO = 200.0
-FUERZA_EMPUJE_CONTACTO_DESDE_ARRIBA = 200.0
 
 [node name="CollisionShape2D" parent="." index="0" unique_id=1444408395]
 position = Vector2(-1.5, 1.2777777)

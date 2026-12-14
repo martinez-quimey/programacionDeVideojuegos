@@ -1,3 +1,4 @@
+
 extends AbstractEnemy
 
 @onready var particulas: GPUParticles2D = $Particulas
@@ -9,7 +10,6 @@ extends AbstractEnemy
 var sonido_risa: AudioStream
 var risa_reproducida: bool = false
 
-
 # ==========================================
 # VELOCIDADES
 # ==========================================
@@ -17,12 +17,12 @@ var risa_reproducida: bool = false
 @export var VELOCIDAD_CAIDA_LENTA: float = 80.0
 @export var VELOCIDAD_CAIDA_RAPIDA: float = 700.0
 
-
 # ==========================================
 # ESTADO
 # ==========================================
 
 var jugador_debajo: Node2D = null
+var ya_murio: bool = false
 
 
 # ==========================================
@@ -47,7 +47,7 @@ func _ready() -> void:
 # ==========================================
 
 func _physics_process(_delta: float) -> void:
-	if vida <= 0:
+	if vida <= 0 or ya_murio:
 		return
 
 	# ==========================================
@@ -72,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 	# ==========================================
 
 	if is_on_floor():
-		morir()
+		morir_sin_progreso()
 
 
 # ==========================================
@@ -91,14 +91,10 @@ func reproducir_risa_separada() -> void:
 
 	risa_reproducida = true
 
-	# Guardamos la transformación global para que el sonido
-	# no cambie de posición al separarlo del paraguas.
 	var transformacion_global := reproductor_sonido.global_transform
 
-	# Lo sacamos del paraguas antes de que este sea eliminado.
 	remove_child(reproductor_sonido)
 
-	# Lo agregamos a la escena actual, donde podrá terminar de sonar.
 	var nivel := get_tree().current_scene
 	nivel.add_child(reproductor_sonido)
 
@@ -150,6 +146,9 @@ func _on_detection_body_exited(body: Node2D) -> void:
 # ==========================================
 
 func _on_damage_area_body_entered(body: Node2D) -> void:
+	if ya_murio or vida <= 0:
+		return
+
 	# Ignorar el propio paraguas.
 	if body == self:
 		return
@@ -162,20 +161,45 @@ func _on_damage_area_body_entered(body: Node2D) -> void:
 		aplicar_empuje_contacto(body)
 		body.herir(1)
 
-		# La risa se desacopla del enemigo y sigue sonando
-		# aunque morir() elimine el paraguas.
 		reproducir_risa_separada()
 
 	# ==========================================
-	# EL PARAGUAS MUERE AL CHOCAR CON UN CUERPO EXTERNO
+	# MUERTE POR ATAQUE / COLISIÓN
 	# ==========================================
+
+	morir_por_ataque()
+
+
+# ==========================================
+# MUERTE POR ATAQUE
+# ==========================================
+
+func morir_por_ataque() -> void:
+	if ya_murio:
+		return
+
+	ya_murio = true
+
+	Enciclopedia.progresar(0, "tsukomogami")
 
 	morir()
 
 
-# =========================================================
+# ==========================================
+# MUERTE SIN PROGRESO
+# ==========================================
+
+func morir_sin_progreso() -> void:
+	if ya_murio:
+		return
+
+	ya_murio = true
+	morir()
+
+
+# ==========================================
 # EMPUJE POR CONTACTO
-# =========================================================
+# ==========================================
 
 func aplicar_empuje_contacto(cuerpo: Node2D) -> void:
 	if cuerpo == null:
@@ -184,19 +208,13 @@ func aplicar_empuje_contacto(cuerpo: Node2D) -> void:
 	var diferencia_x: float = cuerpo.global_position.x - global_position.x
 	var direccion_empuje := Vector2.RIGHT
 
-	# Jugador a la izquierda.
 	if diferencia_x < -0.1:
 		direccion_empuje = Vector2.LEFT
-
-	# Jugador a la derecha.
 	elif diferencia_x > 0.1:
 		direccion_empuje = Vector2.RIGHT
-
-	# Misma posición horizontal.
 	else:
 		direccion_empuje = Vector2.RIGHT
 
-	# Empuje reducido.
 	cuerpo.retroceso(direccion_empuje, 200)
 
 

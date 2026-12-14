@@ -149,8 +149,12 @@ func _configurar_selectores_controles() -> void:
 
 	elif selector_control is OptionButton:
 		selector_control.clear()
-		selector_control.add_item("Modo A")
-		selector_control.add_item("Modo B")
+		if Settings.language == "es":
+			selector_control.add_item("Modo A")
+			selector_control.add_item("Modo B")
+		else:
+			selector_control.add_item("Mode A")
+			selector_control.add_item("Mode B")
 
 		if not selector_control.item_selected.is_connected(_on_selector_modo_controles_elegido):
 			selector_control.item_selected.connect(_on_selector_modo_controles_elegido)
@@ -195,13 +199,13 @@ func _configurar_selectores_controles() -> void:
 func _actualizar_selectores_controles() -> void:
 	var selector_control = _obtener_selector_control()
 	var modo: int = int(Settings.modo_controles)
-	var texto_modo: String = "Modo A" if modo == int(Settings.ModoControles.MODO_A) else "Modo B"
+	var prefijo_modo := "Modo" if Settings.language == "es" else "Mode"
+	var texto_modo: String = prefijo_modo + " A" if modo == int(Settings.ModoControles.MODO_A) else prefijo_modo + " B"
 
 	if selector_control is OptionButton:
-		if selector_control.item_count < 2:
-			selector_control.clear()
-			selector_control.add_item("Modo A")
-			selector_control.add_item("Modo B")
+		selector_control.clear()
+		selector_control.add_item(prefijo_modo + " A")
+		selector_control.add_item(prefijo_modo + " B")
 		selector_control.select(modo)
 	elif selector_control is Button:
 		selector_control.text = ("Control: " if Settings.language == "es" else "Controls: ") + texto_modo
@@ -228,6 +232,15 @@ func _actualizar_selectores_controles() -> void:
 	_actualizar_textos_controles()
 	_actualizar_estado_flechas("control")
 	_actualizar_estado_flechas("interaccion")
+
+
+func _texto_instruccion_tornado(tecla: String) -> String:
+	# Cada baya de energía aumenta la energía máxima.
+	# Sin bayas recogidas, la capacidad máxima sigue siendo 5.
+	if Settings.objetosEnergiaObtenidos.is_empty():
+		return ""
+
+	return ("Tornado: " if Settings.language == "es" else "Tornado: ") + tecla + "\n"
 
 
 func _actualizar_textos_controles() -> void:
@@ -280,10 +293,11 @@ func _actualizar_textos_controles() -> void:
 
 	# Actualizar el botón del modo de controles.
 	if boton_control is Button and not (boton_control is OptionButton):
+		var prefijo_modo := "Modo" if Settings.language == "es" else "Mode"
 		var texto_modo: String = (
-			"Modo A"
+			prefijo_modo + " A"
 			if Settings.modo_controles == Settings.ModoControles.MODO_A
-			else "Modo B"
+			else prefijo_modo + " B"
 		)
 
 		boton_control.text = (
@@ -345,7 +359,7 @@ func _actualizar_textos_controles() -> void:
 					arriba if Settings.opcion_interaccion == 0 else "E"
 				) + "\n"
 				+ "Madriguera: " + abajo + "\n"
-				+ "Tornado: X\n"
+				+ _texto_instruccion_tornado("X")
 				+ "TurboFuego: C"
 			)
 
@@ -359,7 +373,7 @@ func _actualizar_textos_controles() -> void:
 					"W" if Settings.opcion_interaccion == 0 else "E"
 				) + "\n"
 				+ "Madriguera: S\n"
-				+ "Tornado: K\n"
+				+ _texto_instruccion_tornado("K")
 				+ "TurboFuego: L"
 			)
 		else:
@@ -373,7 +387,7 @@ func _actualizar_textos_controles() -> void:
 					arriba if Settings.opcion_interaccion == 0 else "E"
 				) + "\n"
 				+ "Burrow: " + abajo + "\n"
-				+ "Tornado: X\n"
+				+ _texto_instruccion_tornado("X")
 				+ "TurboFire: C"
 			)
 
@@ -387,7 +401,7 @@ func _actualizar_textos_controles() -> void:
 					"W" if Settings.opcion_interaccion == 0 else "E"
 				) + "\n"
 				+ "Burrow: S\n"
-				+ "Tornado: K\n"
+				+ _texto_instruccion_tornado("K")
 				+ "TurboFire: L"
 			)
 			

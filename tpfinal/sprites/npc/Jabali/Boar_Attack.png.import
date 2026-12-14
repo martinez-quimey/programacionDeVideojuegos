@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnc8ulhop5qxa"
-path="res://.godot/imported/Boar_Idle.png-ebbdde89be592498a35588e00e4500d8.ctex"
+uid="uid://fv6vr2xgudsu"
+path="res://.godot/imported/Boar_Attack.png-129146b17bf33583bca73016f39c72bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/npc/Boar/Boar_Idle.png"
-dest_files=["res://.godot/imported/Boar_Idle.png-ebbdde89be592498a35588e00e4500d8.ctex"]
+source_file="res://sprites/npc/Jabali/Boar_Attack.png"
+dest_files=["res://.godot/imported/Boar_Attack.png-129146b17bf33583bca73016f39c72bc.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

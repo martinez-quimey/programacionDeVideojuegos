@@ -22,7 +22,7 @@ func _on_body_entered(body):
 	
 		
 		body.estado_actual.presionar_derecha()
-		await get_tree().create_timer(2.1).timeout
+		await get_tree().create_timer(2.5).timeout
 		body.estado_actual.soltar_derecha()
 		body.estado_actual.cambiar_a_manual()
 		

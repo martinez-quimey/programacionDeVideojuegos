@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://jv633s2l02ra"]
+
+[ext_resource type="Script" uid="uid://blnqneq5xlk4k" path="res://criaturas.gd" id="1_64asp"]
+[ext_resource type="FontFile" uid="uid://k1qjge3q6bha" path="res://fonts/Cinzel_Decorative,Press_Start_2P/Cinzel_Decorative/CinzelDecorative-Black.ttf" id="2_kweng"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_64asp"]
+content_margin_left = 4.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.5622201, 0.5294202, 0.08101677, 1)
+border_width_left = 2
+border_width_top = 3
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.5058824, 0.45490196, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Criaturas" type="Control" unique_id=220646580]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_64asp")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=682942856]
+layout_mode = 0
+offset_right = 1272.0
+offset_bottom = 704.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=755501023]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="BarraSuperior" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=196378387]
+layout_mode = 2
+
+[node name="Volver" type="Button" parent="MarginContainer/VBoxContainer/BarraSuperior" unique_id=717155464]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="MarginContainer/VBoxContainer/BarraSuperior" unique_id=323682072]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_kweng")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_64asp")
+text = "Enciclopedia"
+
+[node name="Contenido" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=81605055]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PanelCategorias" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Contenido" unique_id=1149562769]
+layout_mode = 2
+
+[node name="TituloCategorias" type="Label" parent="MarginContainer/VBoxContainer/Contenido/PanelCategorias" unique_id=704865377]
+layout_mode = 2
+
+[node name="ListaCategorias" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Contenido/PanelCategorias" unique_id=390651667]
+layout_mode = 2
+
+[node name="PanelCriaturas" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Contenido" unique_id=212773256]
+layout_mode = 2
+
+[node name="TituloCriaturas" type="Label" parent="MarginContainer/VBoxContainer/Contenido/PanelCriaturas" unique_id=1176637582]
+layout_mode = 2
+
+[node name="ListaCriaturas" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Contenido/PanelCriaturas" unique_id=1772913021]
+layout_mode = 2
+
+[node name="PanelDetalle" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Contenido" unique_id=819665690]
+layout_mode = 2
+
+[node name="Sprite" type="TextureRect" parent="MarginContainer/VBoxContainer/Contenido/PanelDetalle" unique_id=1817442396]
+texture_filter = 1
+custom_minimum_size = Vector2(320, 320)
+custom_maximum_size = Vector2(320, 320)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Nombre" type="Label" parent="MarginContainer/VBoxContainer/Contenido/PanelDetalle" unique_id=447231931]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_kweng")
+theme_override_font_sizes/font_size = 19
+
+[node name="Descripcion" type="RichTextLabel" parent="MarginContainer/VBoxContainer/Contenido/PanelDetalle" unique_id=1936071097]
+layout_mode = 2
+fit_content = true
+autowrap_mode = 2
