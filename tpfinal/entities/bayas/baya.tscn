@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://db3q4fhedla4f" path="res://baya.gd" id="1_vg7lt"]
 [ext_resource type="Shader" uid="uid://cvv8ypa1fcrhj" path="res://entities/bayas/baya.gdshader" id="2_fmwq5"]
 [ext_resource type="Texture2D" uid="uid://bahos4mpuo2h8" path="res://sprites/bayaAmarilla.png" id="2_j62ur"]
+[ext_resource type="AudioStream" uid="uid://dkyqt2tlntsv3" path="res://sonidos/agarrar_baya.ogg" id="2_m4gn0"]
 [ext_resource type="Texture2D" uid="uid://br87ny0k8wsj7" path="res://sprites/bayaRoja.png" id="3_8t80o"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ge01d"]
@@ -17,6 +18,7 @@ shader_parameter/intensidad = 1.0
 texture_filter = 1
 scale = Vector2(10, 10)
 script = ExtResource("1_vg7lt")
+sonidoBaya = ExtResource("2_m4gn0")
 
 [node name="InteractionArea" type="Area2D" parent="." unique_id=313686641]
 
@@ -46,3 +48,6 @@ texture = ExtResource("2_j62ur")
 texture_filter = 1
 position = Vector2(-3, 7)
 texture = ExtResource("3_8t80o")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=26463470]
+bus = &"Sonido"

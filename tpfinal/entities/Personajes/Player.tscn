@@ -342,10 +342,12 @@ projectile_scene = ExtResource("4_nglq2")
 [node name="estadoManual" type="Node2D" parent="." unique_id=395898327 groups=["jugador"]]
 script = ExtResource("1_utwpb")
 JUMP_FORCE = -550.0
+MAX_SPEED = 700.0
 
 [node name="estadoAutomatico" type="Node2D" parent="." unique_id=885472935 groups=["jugador"]]
 script = ExtResource("17_jkysx")
 JUMP_FORCE = -550.0
+MAX_SPEED = 700.0
 
 [node name="HitboxTornado" type="Area2D" parent="." unique_id=595204128]
 

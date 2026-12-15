@@ -6,6 +6,7 @@ class_name Baya
 # =========================================================
 # TIPO DE BAYA
 # =========================================================
+@export var sonidoBaya: AudioStream
 
 enum TipoBaya {
 	VIDA,
@@ -31,6 +32,7 @@ var recogida: bool = false
 @onready var vida_sprite: Sprite2D = $Vida
 @onready var energia_sprite: Sprite2D = $Energia
 @onready var interaction_area: Area2D = $InteractionArea
+@onready var reproductor_audio: AudioStreamPlayer = $AudioStreamPlayer
 
 
 # =========================================================
@@ -310,14 +312,44 @@ func recoger_baya(player: Node) -> void:
 		Settings.objetosEnergiaObtenidos
 	)
 
+	reproducir_sonido()
 	reproducir_particulas()
 	queue_free.call_deferred()
 
 
 # =========================================================
-# PARTÍCULAS
+# REPRODUCIR SONIDO
 # =========================================================
 
+func reproducir_sonido() -> void:
+	if sonidoBaya == null:
+		print("[BAYA] No hay sonido asignado en el Inspector.")
+		return
+
+	if reproductor_audio == null:
+		push_warning("[BAYA] No se encontró el nodo AudioStreamPlayer.")
+		return
+
+	var escena_actual: Node = get_tree().current_scene
+
+	if escena_actual == null:
+		push_warning("[BAYA] No se encontró current_scene para trasladar el audio.")
+		return
+
+	# Asignar el sonido configurado desde el Inspector.
+	reproductor_audio.stream = sonidoBaya
+
+	# Sacar el reproductor de la baya antes de eliminarla.
+	# Así el audio no desaparece junto con su nodo padre.
+	reproductor_audio.reparent(escena_actual)
+
+	# Cuando termine el sonido, eliminar el reproductor.
+	if not reproductor_audio.finished.is_connected(reproductor_audio.queue_free):
+		reproductor_audio.finished.connect(reproductor_audio.queue_free)
+
+	reproductor_audio.play()
+
+	print("[BAYA] Sonido de recogida reproducido.")
 
 
 # =========================================================
@@ -325,7 +357,6 @@ func recoger_baya(player: Node) -> void:
 # =========================================================
 
 func reproducir_particulas() -> void:
-
 	var posicion := global_position
 
 	var escena_particulas: PackedScene
@@ -354,8 +385,9 @@ func reproducir_particulas() -> void:
 	)
 
 
+
 # =========================================================
-# AUMENTAR VIDA
+# AUMENTAR VIDA MÁXIMA
 # =========================================================
 
 func aumentar_vidaMax(player: Node) -> void:
@@ -366,28 +398,25 @@ func aumentar_vidaMax(player: Node) -> void:
 		)
 		return
 
-	if not "vida" in player:
+	if not player.has_method("aumentarVidaMax"):
 		push_warning(
-			"[BAYA] El jugador no tiene la propiedad 'vida'."
+			"[BAYA] El jugador no tiene el método aumentarVidaMax()."
 		)
 		return
 
-	player.vida += cantidad
-	Settings.vidaActual = player.vida
-
-	if "barraVida" in player and player.barraVida != null:
-		player.barraVida.max_value = player.vida
-		player.barraVida.value = player.vida
+	# Aumentar la vida máxima y recuperar la salud.
+	player.aumentarVidaMax(cantidad)
 
 	print(
-		"[BAYA] VIDA AUMENTADA | Cantidad: ",
+		"[BAYA] VIDA MÁXIMA AUMENTADA | Cantidad: ",
 		cantidad,
+		" | Máximo: ",
+		player.vida_maxima,
 		" | Actual: ",
 		player.vida,
 		" | Settings.vidaActual: ",
 		Settings.vidaActual
 	)
-
 
 # =========================================================
 # AUMENTAR ENERGÍA

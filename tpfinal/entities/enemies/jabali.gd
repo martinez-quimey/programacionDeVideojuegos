@@ -656,6 +656,8 @@ func morir() -> void:
 	pausado_caminata = true
 	velocity = Vector2.ZERO
 
+	print("JABALÍ ELIMINADO: ", get_path())
+
 	# Detener el sonido idle y reproducir el chillido de muerte.
 	if is_instance_valid(temporizador_sonido_idle):
 		temporizador_sonido_idle.stop()
@@ -663,18 +665,36 @@ func morir() -> void:
 	reproducir_chillido()
 	Enciclopedia.progresar(0, "animales")
 
-	# La nube se separa del jabalí antes de que este sea eliminado.
+	# Separar la nube antes de eliminar al jabalí.
 	soltar_explosion_nube()
 
-	set_physics_process(false)
+	# Desactivar completamente las colisiones físicas.
+	set_collision_layer(0)
+	set_collision_mask(0)
 
-	if is_instance_valid(Invulnerabilidad):
-		Invulnerabilidad.stop()
+	# Desactivar todas las colisiones de sus áreas.
+	for nodo in find_children("*", "CollisionShape2D", true, false):
+		nodo.set_deferred("disabled", true)
+
+	for nodo in find_children("*", "CollisionPolygon2D", true, false):
+		nodo.set_deferred("disabled", true)
+
+	# Desactivar las áreas de detección.
+	if is_instance_valid(detection_area):
+		detection_area.set_deferred("monitoring", false)
+		detection_area.set_deferred("monitorable", false)
 
 	if is_instance_valid(area_ataque):
 		area_ataque.set_deferred("monitoring", false)
 		area_ataque.set_deferred("monitorable", false)
 
+	# Detener el procesamiento físico.
+	set_physics_process(false)
+
+	if is_instance_valid(Invulnerabilidad):
+		Invulnerabilidad.stop()
+
+	# Reproducir la animación de muerte.
 	if is_instance_valid(animated_sprite):
 		var frames: SpriteFrames = animated_sprite.sprite_frames
 
@@ -698,8 +718,7 @@ func morir() -> void:
 				return
 
 	queue_free.call_deferred()
-	
-	
+
 # =========================================================
 # CONTROL DEL RETROCESO
 # =========================================================

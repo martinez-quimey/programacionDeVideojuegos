@@ -6,6 +6,20 @@ extends Node2D
 @onready var hud: CanvasLayer = $HUD
 
 # =========================================================
+# NOTIFICACIONES DE CRIATURAS
+# =========================================================
+
+const RUTA_SONIDO_DESBLOQUEO := "res://sonidos/botonPresionado.ogg"
+
+var capa_notificaciones: CanvasLayer
+var cartel_desbloqueo: PanelContainer
+var texto_desbloqueo: Label
+
+var sonido_desbloqueo: AudioStreamPlayer
+var tween_notificacion: Tween
+var audio_desbloqueo: AudioStream
+
+# =========================================================
 # CRÉDITOS
 # =========================================================
 
@@ -122,6 +136,15 @@ func _ready() -> void:
 		Time.get_ticks_msec() - tiempo_inicio,
 		" ms"
 	)
+		# Notificaciones de criaturas desbloqueadas.
+	if not Enciclopedia.criatura_desbloqueada.is_connected(
+		_on_criatura_desbloqueada
+	):
+		Enciclopedia.criatura_desbloqueada.connect(
+			_on_criatura_desbloqueada
+		)
+
+	_crear_interfaz_notificaciones()
 
 
 # =========================================================
@@ -1193,3 +1216,127 @@ func _on_creditos_terminados() -> void:
 	hud.show_main_menu()
 
 	print("MAIN: menú principal mostrado")
+
+# =========================================================
+# CREAR INTERFAZ DE NOTIFICACIONES
+# =========================================================
+
+func _crear_interfaz_notificaciones() -> void:
+
+	# Capa independiente del nivel y del HUD.
+	capa_notificaciones = CanvasLayer.new()
+	capa_notificaciones.name = "Notificaciones"
+	capa_notificaciones.layer = 90
+	capa_notificaciones.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	add_child(capa_notificaciones)
+
+	# Cartel.
+	cartel_desbloqueo = PanelContainer.new()
+	cartel_desbloqueo.name = "CartelDesbloqueo"
+
+	cartel_desbloqueo.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+
+	cartel_desbloqueo.offset_left = -370
+	cartel_desbloqueo.offset_top = 20
+	cartel_desbloqueo.offset_right = -20
+	cartel_desbloqueo.offset_bottom = 95
+
+	cartel_desbloqueo.process_mode = Node.PROCESS_MODE_ALWAYS
+	cartel_desbloqueo.modulate.a = 0.0
+	cartel_desbloqueo.hide()
+
+	capa_notificaciones.add_child(cartel_desbloqueo)
+
+	# Estilo del cartel.
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color("#303746")
+	estilo.border_color = Color("#D6A43B")
+	estilo.set_border_width_all(3)
+	estilo.set_corner_radius_all(10)
+
+	estilo.content_margin_left = 15
+	estilo.content_margin_right = 15
+	estilo.content_margin_top = 10
+	estilo.content_margin_bottom = 10
+
+	cartel_desbloqueo.add_theme_stylebox_override(
+		"panel",
+		estilo
+	)
+
+	# Texto.
+	texto_desbloqueo = Label.new()
+	texto_desbloqueo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	texto_desbloqueo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	texto_desbloqueo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	cartel_desbloqueo.add_child(texto_desbloqueo)
+
+	# Reproductor de sonido.
+	sonido_desbloqueo = AudioStreamPlayer.new()
+	sonido_desbloqueo.name = "SonidoDesbloqueo"
+	sonido_desbloqueo.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	if AudioServer.get_bus_index("Sonido") != -1:
+		sonido_desbloqueo.bus = "Sonido"
+
+	capa_notificaciones.add_child(sonido_desbloqueo)
+
+	if ResourceLoader.exists(RUTA_SONIDO_DESBLOQUEO):
+		audio_desbloqueo = load(RUTA_SONIDO_DESBLOQUEO)
+	else:
+		push_warning("No existe el sonido de desbloqueo.")
+		
+# =========================================================
+# CRIATURA DESBLOQUEADA
+# =========================================================
+
+
+
+func _on_criatura_desbloqueada(categoria: String, id: int) -> void:
+
+	var criatura: Dictionary = Enciclopedia.obtener_criatura(
+		id,
+		categoria
+	)
+
+	if criatura.is_empty():
+		return
+
+	var es: bool = Settings.language == "es"
+
+	var nombre_criatura: String = (
+		criatura["nombre_es"]
+		if es
+		else
+		criatura["nombre_en"]
+	)
+
+	if es:
+		texto_desbloqueo.text = "¡NUEVA CRIATURA DESCUBIERTA!\n" + nombre_criatura
+	else:
+		texto_desbloqueo.text = "NEW CREATURE DISCOVERED!\n" + nombre_criatura
+
+	# Reproducir sonido.
+	if audio_desbloqueo != null:
+		sonido_desbloqueo.stream = audio_desbloqueo
+		sonido_desbloqueo.play()
+
+	# Cancelar cualquier animación anterior.
+	if tween_notificacion != null and tween_notificacion.is_running():
+		tween_notificacion.kill()
+
+	# Mostrar inmediatamente.
+	cartel_desbloqueo.modulate.a = 1.0
+	cartel_desbloqueo.show()
+
+	# Esperar 3 segundos y ocultar.
+	tween_notificacion = create_tween()
+	tween_notificacion.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+
+	tween_notificacion.tween_interval(3.0)
+
+	tween_notificacion.tween_callback(
+		cartel_desbloqueo.hide
+	)

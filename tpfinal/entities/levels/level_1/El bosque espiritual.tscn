@@ -633,7 +633,7 @@ z_index = -1
 texture_filter = 1
 position = Vector2(0, -42)
 scale = Vector2(5, 5)
-tile_map_data = PackedByteArray("AAAsAAwAAAABAAAAAABHAfv/AQABAAEAAADFAAsAAQAAAAAAAADWAAsAAQABAAEAAADpAAsAAQABAAEAAAA=")
+tile_map_data = PackedByteArray("AAAsAAwAAAABAAAAAADFAAsAAQAAAAAAAADWAAsAAQABAAEAAADpAAsAAQABAAEAAADSAfv/AQABAAEAAAAQAvv/AQAAAAAAAAANAvv/AQAAAAAAAAA=")
 tile_set = SubResource("TileSet_fsp6j")
 
 [node name="agua" type="TileMapLayer" parent="escenario" parent_id_path=PackedInt32Array(1798412436) index="8" unique_id=1315565844]
@@ -779,17 +779,17 @@ modo_inicial = 1
 [node name="Paraguas" parent="Spawners" index="0" unique_id=1290692408 instance=ExtResource("10_qa8kt")]
 position = Vector2(8540, -1456)
 escena_a_crear = ExtResource("11_shysw")
-tiempo_entre_creaciones = 28.0
+tiempo_entre_creaciones = 18.0
 
 [node name="Paraguas5" parent="Spawners" index="1" unique_id=1117887927 instance=ExtResource("10_qa8kt")]
 position = Vector2(8836, -1262)
 escena_a_crear = ExtResource("11_shysw")
-tiempo_entre_creaciones = 30.0
+tiempo_entre_creaciones = 25.0
 
 [node name="Paraguas2" parent="Spawners" index="2" unique_id=848288125 instance=ExtResource("10_qa8kt")]
 position = Vector2(8026, -1436)
 escena_a_crear = ExtResource("11_shysw")
-tiempo_entre_creaciones = 18.0
+tiempo_entre_creaciones = 17.0
 
 [node name="Paraguas3" parent="Spawners" index="3" unique_id=1667956647 instance=ExtResource("10_qa8kt")]
 position = Vector2(10510, -2298)

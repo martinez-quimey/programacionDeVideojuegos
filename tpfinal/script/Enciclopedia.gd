@@ -31,14 +31,38 @@ func progresar(id: int, categoria: String) -> void:
 
 	var clave_id := str(id)
 	var anteriores: int = Save.progreso_criaturas[categoria].get(clave_id, 0)
-	var nuevas := anteriores + 1
+	var nuevas: int = anteriores + 1
 
 	Save.progreso_criaturas[categoria][clave_id] = nuevas
 
-	Save.guardar_partida()
+	var nombre: String = criatura.get("nombre_es", "Desconocida")
+
+	print("========================================")
+	print("CRIATURA DERROTADA: ", nombre)
+	print("Categoría: ", categoria)
+	print("Derrotas acumuladas: ", nuevas, " / ", necesarias)
 
 	if nuevas >= necesarias:
+		print("¡CRIATURA DESBLOQUEADA!")
+
+		print("ENCICLOPEDIA: antes de emitir | ", Time.get_ticks_msec())
 		criatura_desbloqueada.emit(categoria, id)
+		print("ENCICLOPEDIA: después de emitir | ", Time.get_ticks_msec())
+
+		# Dar tiempo a que la notificación empiece a mostrarse.
+		await get_tree().create_timer(0.3, true).timeout
+
+	print("========================================")
+
+	var inicio_guardado := Time.get_ticks_msec()
+
+	Save.guardar_partida()
+
+	print(
+		"ENCICLOPEDIA: guardado completado en ",
+		Time.get_ticks_msec() - inicio_guardado,
+		" ms"
+	)
 
 
 func obtener_derrotas(id: int, categoria: String) -> int:

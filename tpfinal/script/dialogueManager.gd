@@ -92,7 +92,7 @@ func show_current_line() -> void:
 	var line: DialogueLine = current_dialogue.lines[current_line]
 
 	# Mostrar la línea y reproducir su audio si existe.
-	dialogue_box.show_line(line)
+	dialogue_box.show_line(line, current_dialogue.esAutomatico)
 
 	if current_dialogue.esAutomatico:
 

@@ -163,8 +163,12 @@ func _on_damage_area_body_entered(body: Node2D) -> void:
 
 		reproducir_risa_separada()
 
+		# El contacto con el jugador NO cuenta
+		# como una derrota para la enciclopedia.
+		return
+
 	# ==========================================
-	# MUERTE POR ATAQUE / COLISIÓN
+	# MUERTE POR ATAQUE
 	# ==========================================
 
 	morir_por_ataque()
@@ -180,7 +184,7 @@ func morir_por_ataque() -> void:
 
 	ya_murio = true
 
-	Enciclopedia.progresar(0, "tsukomogami")
+
 
 	morir()
 
@@ -228,3 +232,32 @@ func animationPlay(nombre: String) -> void:
 
 func comprobar_colision_con_jugador() -> void:
 	pass
+
+
+# RECIBIR DAÑO
+func herir(num: int) -> void:
+	if num <= 0 or is_queued_for_deletion():
+		return
+
+	if not is_instance_valid(Invulnerabilidad):
+		return
+
+	if not Invulnerabilidad.is_stopped():
+		return
+	Enciclopedia.progresar(0, "tsukumogami")
+	print("Enemigo herido")
+	print("Vida anterior: ", vida)
+
+	vida -= num
+
+	print("Vida nueva: ", vida)
+	
+	if vida <= 0:
+		morir()
+		return
+
+	if isBoss:
+		pass
+
+	Invulnerabilidad.start()
+	animacionHerida()
